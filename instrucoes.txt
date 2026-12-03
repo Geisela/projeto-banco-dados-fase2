@@ -1,0 +1,87 @@
+INSTRUÇÕES DE COMPILAÇÃO E EXECUÇÃO
+Sistema de Cinema - Fase 2 (Banco de Dados NoSQL - MongoDB)
+
+
+REQUISITOS
+
+- Java JDK 17 ou superior.
+- Servidor MongoDB 6.0 ou superior, por UMA das opções abaixo:
+    a) MongoDB Community Server instalado na máquina
+       (https://www.mongodb.com/try/download/community) + MongoDB Shell (mongosh)
+       (https://www.mongodb.com/try/download/shell); ou
+    b) Docker, usando o arquivo docker-compose.yml do projeto (já inclui o mongosh); ou
+    c) Um cluster gratuito no MongoDB Atlas (ver "USANDO OUTRO SERVIDOR" no final).
+- Driver oficial do MongoDB para Java (versão 5.2.1), que deve ficar na pasta lib/.
+
+ESTRUTURA DE PASTAS
+
+banco/        -> criar-banco.js: script de criação do banco (coleções com validação
+                 de esquema, índices e dados iniciais)
+src/          -> código-fonte Java (pacote cinema)
+lib/          -> jars do driver do MongoDB (baixados pelo script baixar-dependencias)
+documento/    -> documentação (Fase 1 e modelo NoSQL da Fase 2)
+
+
+PASSO 1 - BAIXAR O DRIVER DO MONGODB (apenas na primeira vez)
+
+A partir da pasta raiz do projeto:
+
+    Linux/macOS:          sh baixar-dependencias.sh
+    Windows (PowerShell): powershell -ExecutionPolicy Bypass -File baixar-dependencias.ps1
+
+Serão baixados para lib/: bson, bson-record-codec, mongodb-driver-core e
+mongodb-driver-sync (todos na versão 5.2.1, direto do Maven Central).
+
+
+PASSO 2 - INICIAR O SERVIDOR MONGODB
+
+    Opção a (instalado):  o serviço do MongoDB normalmente já inicia sozinho. Se não,
+                          execute: mongod --dbpath <pasta-de-dados>
+    Opção b (Docker):     docker compose up -d
+
+
+PASSO 3 - CRIAR O BANCO DE DADOS
+
+O script apaga e recria o banco "cinema" com os dados iniciais.
+
+    Opção a (mongosh instalado):
+        mongosh "mongodb://localhost:27017" banco/criar-banco.js
+
+    Opção b (Docker):
+        docker exec cinema-mongo mongosh /banco/criar-banco.js
+
+(Também é possível abrir o MongoDB Compass, conectar em mongodb://localhost:27017,
+abrir a aba "MONGOSH" e executar: load("CAMINHO_COMPLETO/banco/criar-banco.js") )
+
+
+PASSO 4 - COMPILAR
+
+A partir da pasta raiz do projeto:
+
+    Linux/macOS:
+        javac -encoding UTF-8 -cp "lib/*" -d bin $(find src -name "*.java")
+
+    Windows (PowerShell):
+        javac -encoding UTF-8 -cp "lib\*" -d bin (Get-ChildItem -Recurse src\*.java | % { $_.FullName })
+
+As classes compiladas serão geradas na pasta bin/.
+
+
+PASSO 5 - EXECUTAR
+
+    Linux/macOS:          java -cp "bin:lib/*" cinema.Main
+    Windows (PowerShell): java -cp "bin;lib\*" cinema.Main
+
+Ao iniciar, a aplicação testa a conexão com o MongoDB e exibe o menu principal em
+modo texto. Se o servidor não estiver rodando, é exibida uma mensagem de erro.
+
+
+USANDO OUTRO SERVIDOR (OPCIONAL)
+
+Por padrão a aplicação conecta em mongodb://localhost:27017, banco "cinema".
+Para usar outro endereço (ex.: MongoDB Atlas), defina a variável de ambiente
+MONGODB_URI antes de executar (e use a mesma URI no mongosh do PASSO 3):
+
+    Linux/macOS:          export MONGODB_URI="mongodb+srv://<usuario>:<senha>@<cluster>/"
+    Windows (PowerShell): $env:MONGODB_URI = "mongodb+srv://<usuario>:<senha>@<cluster>/"
+

@@ -1,0 +1,13 @@
+# Sobe um servidor MongoDB local na porta 27017 (opcional: use se tiver Docker instalado)
+#   docker compose up -d
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: cinema-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - dados-mongo:/data/db
+      - ./banco:/banco:ro
+volumes:
+  dados-mongo:
